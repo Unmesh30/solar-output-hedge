@@ -1,0 +1,38 @@
+# Data sources and request parameters. Coordinates are decimal degrees (WGS84).
+
+pvgis:
+  url: https://re.jrc.ec.europa.eu/api/v5_3/seriescalc
+  # 1 kWp crystalline-silicon system, 14 % system losses, optimal fixed tilt and azimuth.
+  params:
+    pvcalculation: 1
+    peakpower: 1
+    loss: 14
+    optimalangles: 1
+    outputformat: json
+  # PVGIS allows 30 calls per second; a 2 s gap is far below that.
+  min_interval_s: 2.0
+
+plant:
+  name: Bologna
+  lat: 44.49
+  lon: 11.34
+
+# Po Valley points for the regional index (used from Phase 2 on).
+index_sites:
+  - {name: Milan, lat: 45.46, lon: 9.19}
+  - {name: Turin, lat: 45.07, lon: 7.69}
+  - {name: Brescia, lat: 45.54, lon: 10.21}
+  - {name: Verona, lat: 45.44, lon: 10.99}
+  - {name: Padua, lat: 45.41, lon: 11.88}
+  - {name: Parma, lat: 44.80, lon: 10.33}
+  - {name: Bologna, lat: 44.49, lon: 11.34}
+
+energy_charts:
+  url: https://api.energy-charts.info/v2/price
+  bzn: IT-North
+  # Provider limit for /v2/price: at most 2 requests per minute.
+  min_interval_s: 31.0
+  # Calendar years requested (one request per year). PVGIS-SARAH3 ends in 2023,
+  # so prices after 2023 are not needed for the joint price-volume sample.
+  start_year: 2015
+  end_year: 2023

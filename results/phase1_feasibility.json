@@ -1,0 +1,95 @@
+{
+  "pvgis": {
+    "site": {
+      "name": "Bologna",
+      "lat": 44.49,
+      "lon": 11.34
+    },
+    "inputs": {
+      "location": {
+        "latitude": 44.49,
+        "longitude": 11.34,
+        "elevation": 78.0
+      },
+      "meteo_data": {
+        "radiation_db": "PVGIS-SARAH3",
+        "meteo_db": "ERA5",
+        "year_min": 2005,
+        "year_max": 2023,
+        "use_horizon": true,
+        "horizon_db": null,
+        "horizon_data": "DEM-calculated"
+      },
+      "mounting_system": {
+        "fixed": {
+          "slope": {
+            "value": 38,
+            "optimal": true
+          },
+          "azimuth": {
+            "value": 0,
+            "optimal": true
+          },
+          "type": "free-standing"
+        }
+      },
+      "pv_module": {
+        "technology": "c-Si",
+        "peak_power": 1.0,
+        "system_loss": 14.0
+      }
+    },
+    "timestamp": "hourly averages",
+    "fields": {
+      "P": "W",
+      "G(i)": "W/m2",
+      "H_sun": "degree",
+      "T2m": "degree Celsius",
+      "WS10m": "m/s",
+      "Int": null
+    },
+    "first_utc": "2005-01-01 00:00:00+00:00",
+    "last_utc": "2023-12-31 23:00:00+00:00",
+    "n_hours": 166536,
+    "annual_kwh_per_kwp": {
+      "2005": 1272.8,
+      "2006": 1391.2,
+      "2007": 1386.5,
+      "2008": 1297.2,
+      "2009": 1268.6,
+      "2010": 1221.0,
+      "2011": 1436.4,
+      "2012": 1382.6,
+      "2013": 1234.8,
+      "2014": 1255.1,
+      "2015": 1377.9,
+      "2016": 1301.9,
+      "2017": 1436.6,
+      "2018": 1297.7,
+      "2019": 1359.5,
+      "2020": 1415.4,
+      "2021": 1362.6,
+      "2022": 1414.4,
+      "2023": 1390.7
+    }
+  },
+  "energy_charts": {
+    "request": {
+      "bzn": "IT-North",
+      "start": "2015-06-01",
+      "end": "2015-06-30"
+    },
+    "bidding_zone": "IT-North",
+    "unit": "EUR / MWh",
+    "timezone": "Europe/Rome",
+    "resolution": "PT1H",
+    "available_from": "2015-06-01T00:00:00+02:00",
+    "available_until": "2015-06-30T23:00:00+02:00",
+    "n_values": 720,
+    "n_missing": 0,
+    "step_counts_utc": {
+      "0 days 01:00:00": 719
+    },
+    "license": "CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de"
+  }
+}
