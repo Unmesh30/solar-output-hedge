@@ -492,11 +492,11 @@
     },
     "Padua": {
       "lat": 45.41,
-      "lon": 11.88,
+      "lon": 11.89,
       "radiation_db": "PVGIS-SARAH3",
       "year_min": 2005,
       "year_max": 2023,
-      "elevation_m": 21.0,
+      "elevation_m": 14.0,
       "optimal_slope_deg": 39,
       "optimal_azimuth_deg": 3,
       "expected_hours": 166536,
@@ -505,8 +505,8 @@
       "duplicate_hours": 0,
       "reconstructed_share": 0.0,
       "negative_power_hours": 0,
-      "max_power_w_per_kwp": 906.22,
-      "annual_kwh_per_kwp_mean": 1354.1,
+      "max_power_w_per_kwp": 906.42,
+      "annual_kwh_per_kwp_mean": 1354.2,
       "annual_kwh_per_kwp_min": 1255.2,
       "annual_kwh_per_kwp_max": 1441.0,
       "peak_sun_hour_utc_by_month": {
@@ -693,8 +693,7 @@
     "Brescia",
     "Verona",
     "Padua",
-    "Parma",
-    "Bologna"
+    "Parma"
   ],
   "plant_site": "Bologna",
   "pv_daily": {

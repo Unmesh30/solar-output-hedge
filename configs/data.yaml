@@ -12,20 +12,24 @@ pvgis:
   # PVGIS allows 30 calls per second; a 2 s gap is far below that.
   min_interval_s: 2.0
 
+# Coordinates are the GeoNames gazetteer entries (geonames.org, CC BY 4.0) for each
+# city, converted from degrees-minutes-seconds and rounded to 2 decimals (about 1 km).
+# The plant location is the spec's; it matches GeoNames 3181928 (Bologna) at 2 decimals.
 plant:
   name: Bologna
   lat: 44.49
   lon: 11.34
+  geonames_id: 3181928
 
-# Po Valley points for the regional index (used from Phase 2 on).
+# Po Valley points for the main regional index. The plant's own site is excluded so
+# that the contract's underlying does not contain the plant (no moral hazard).
 index_sites:
-  - {name: Milan, lat: 45.46, lon: 9.19}
-  - {name: Turin, lat: 45.07, lon: 7.69}
-  - {name: Brescia, lat: 45.54, lon: 10.21}
-  - {name: Verona, lat: 45.44, lon: 10.99}
-  - {name: Padua, lat: 45.41, lon: 11.88}
-  - {name: Parma, lat: 44.80, lon: 10.33}
-  - {name: Bologna, lat: 44.49, lon: 11.34}
+  - {name: Milan, lat: 45.46, lon: 9.19, geonames_id: 3173435}
+  - {name: Turin, lat: 45.07, lon: 7.69, geonames_id: 3165524}
+  - {name: Brescia, lat: 45.54, lon: 10.21, geonames_id: 3181554}
+  - {name: Verona, lat: 45.44, lon: 10.99, geonames_id: 3164527}
+  - {name: Padua, lat: 45.41, lon: 11.89, geonames_id: 3171728}
+  - {name: Parma, lat: 44.80, lon: 10.33, geonames_id: 3171457}
 
 energy_charts:
   url: https://api.energy-charts.info/v2/price

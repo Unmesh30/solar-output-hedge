@@ -1,0 +1,87 @@
+{
+  "daily_z_correlation": 0.7740485204079347,
+  "monthly_anomaly_correlation_hist_pooled": 0.8987054167499103,
+  "monthly_anomaly_correlation_hist_by_month": [
+    0.9272810260933003,
+    0.8741842470687307,
+    0.9261203617929848,
+    0.9243027830646401,
+    0.9258239994040014,
+    0.8203589988075728,
+    0.9474438022644307,
+    0.873349101259515,
+    0.8898657167280444,
+    0.8216211039384824,
+    0.8915798370400456,
+    0.9271130908911137
+  ],
+  "monthly_correlation_sim_by_month": [
+    0.9157932479340768,
+    0.8947261534578492,
+    0.9205838962540036,
+    0.9232771306816115,
+    0.8840590345818868,
+    0.889609545991408,
+    0.9112366615574454,
+    0.8648276952371451,
+    0.8563157894504666,
+    0.8567828238564563,
+    0.8674654682670225,
+    0.9187651928731878
+  ],
+  "regression_plant_on_index_monthly_anomaly": {
+    "slope": 0.9689953359331994,
+    "r2": 0.8076714260956303,
+    "residual_sd_kwh_per_kwp": 6.108656490694144,
+    "residual_sd_eur_at_mean_tick": 571.7015251434516,
+    "unexplained_variance_share": 0.19232857390436975
+  },
+  "own_output_strike_kwh_per_kwp": [
+    54.84591506666666,
+    70.460216,
+    102.679884,
+    116.14478,
+    127.396872,
+    131.55080999999998,
+    148.19437399999998,
+    138.637054,
+    117.07797599999999,
+    87.085292,
+    53.739604,
+    58.618811928571425
+  ],
+  "volume_lens_effect": {
+    "simulation": {
+      "index_put": {
+        "monthly_pooled_variance_reduction_ratio_1": 0.2971571313653034,
+        "monthly_pooled_variance_reduction_opt": 0.38257875523272267,
+        "apr_sep_variance_reduction_ratio_1": 0.36771581155217714,
+        "apr_sep_variance_reduction_opt": 0.44471098653495345
+      },
+      "own_output_put": {
+        "monthly_pooled_variance_reduction_ratio_1": 0.3420105843692086,
+        "monthly_pooled_variance_reduction_opt": 0.4594296892626598,
+        "apr_sep_variance_reduction_ratio_1": 0.42066404883243336,
+        "apr_sep_variance_reduction_opt": 0.5292958161870595
+      },
+      "share_of_own_put_effect_lost_to_basis_monthly_opt": 0.16727463598026382,
+      "share_of_own_put_effect_lost_to_basis_apr_sep_opt": 0.15980634470424893
+    },
+    "history": {
+      "index_put": {
+        "monthly_pooled_variance_reduction_ratio_1": 0.26011228956477084,
+        "monthly_pooled_variance_reduction_opt": 0.32183752688750955,
+        "apr_sep_variance_reduction_ratio_1": 0.3642977305829914,
+        "apr_sep_variance_reduction_opt": 0.48155431373790014
+      },
+      "own_output_put": {
+        "monthly_pooled_variance_reduction_ratio_1": 0.30647509933945294,
+        "monthly_pooled_variance_reduction_opt": 0.4202543953159319,
+        "apr_sep_variance_reduction_ratio_1": 0.38522470646953677,
+        "apr_sep_variance_reduction_opt": 0.5388589711683672
+      },
+      "share_of_own_put_effect_lost_to_basis_monthly_opt": 0.23418403120908737,
+      "share_of_own_put_effect_lost_to_basis_apr_sep_opt": 0.1063444435307771
+    }
+  }
+}

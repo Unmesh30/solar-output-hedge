@@ -13,11 +13,19 @@ data:
 	$(PY) $(SCRIPTS)/download_prices.py
 	$(PY) $(SCRIPTS)/build_datasets.py
 
+# M1 volume model (fit, 50,000-path simulation, validation), M4 revenue, M2-M3
+# pricing, M5-M6 hedging and basis risk, M7 sensitivities. Order matters: pricing
+# needs the ticks from the revenue step.
 analysis:
-	@echo "analysis: added in Phases 3-4"
+	$(PY) $(SCRIPTS)/fit_volume_model.py
+	$(PY) $(SCRIPTS)/run_revenue.py
+	$(PY) $(SCRIPTS)/price_contracts.py
+	$(PY) $(SCRIPTS)/run_hedging.py
+	$(PY) $(SCRIPTS)/run_sensitivity.py
 
 figures:
-	@echo "figures: added in Phase 4"
+	$(PY) $(SCRIPTS)/make_validation_figures.py
+	$(PY) $(SCRIPTS)/make_figures.py
 
 test:
 	$(PY) -m pytest -q

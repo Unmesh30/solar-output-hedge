@@ -1,0 +1,198 @@
+{
+  "size_kwp": 1000.0,
+  "period": [
+    "2015-01-01",
+    "2023-12-01"
+  ],
+  "n_months": 108,
+  "tick_eur_per_kwh_by_month": [
+    0.09092,
+    0.084354,
+    0.08822,
+    0.072211,
+    0.068274,
+    0.077703,
+    0.111145,
+    0.111913,
+    0.108828,
+    0.098344,
+    0.102424,
+    0.108729
+  ],
+  "by_calendar_month": {
+    "mean_capture_eur_mwh": [
+      92.58,
+      81.13,
+      83.06,
+      70.67,
+      68.14,
+      78.09,
+      108.54,
+      112.41,
+      111.05,
+      95.53,
+      104.31,
+      120.4
+    ],
+    "mean_baseload_eur_mwh": [
+      89.22,
+      81.55,
+      87.41,
+      78.1,
+      71.97,
+      79.71,
+      108.01,
+      117.27,
+      114.06,
+      99.24,
+      102.63,
+      116.34
+    ],
+    "mean_capture_ratio": [
+      1.0475,
+      1.0071,
+      0.9569,
+      0.9146,
+      0.9608,
+      1.0052,
+      1.0133,
+      0.9706,
+      0.9889,
+      0.9827,
+      1.0275,
+      1.0304
+    ],
+    "mean_revenue_eur": [
+      7478.0,
+      7549.0,
+      11210.0,
+      9725.0,
+      9093.0,
+      11379.0,
+      16859.0,
+      16507.0,
+      13638.0,
+      10118.0,
+      7116.0,
+      7194.0
+    ]
+  },
+  "annual": {
+    "2015": {
+      "energy_mwh": 1383.2,
+      "revenue_eur": 74320.0,
+      "capture_eur_mwh": 53.73,
+      "baseload_eur_mwh": 52.76,
+      "capture_ratio": 1.0184
+    },
+    "2016": {
+      "energy_mwh": 1311.5,
+      "revenue_eur": 54605.0,
+      "capture_eur_mwh": 41.63,
+      "baseload_eur_mwh": 42.67,
+      "capture_ratio": 0.9757
+    },
+    "2017": {
+      "energy_mwh": 1442.8,
+      "revenue_eur": 76806.0,
+      "capture_eur_mwh": 53.23,
+      "baseload_eur_mwh": 54.41,
+      "capture_ratio": 0.9784
+    },
+    "2018": {
+      "energy_mwh": 1300.7,
+      "revenue_eur": 78941.0,
+      "capture_eur_mwh": 60.69,
+      "baseload_eur_mwh": 60.71,
+      "capture_ratio": 0.9997
+    },
+    "2019": {
+      "energy_mwh": 1359.5,
+      "revenue_eur": 69261.0,
+      "capture_eur_mwh": 50.95,
+      "baseload_eur_mwh": 51.25,
+      "capture_ratio": 0.9941
+    },
+    "2020": {
+      "energy_mwh": 1415.4,
+      "revenue_eur": 49160.0,
+      "capture_eur_mwh": 34.73,
+      "baseload_eur_mwh": 37.79,
+      "capture_ratio": 0.9191
+    },
+    "2021": {
+      "energy_mwh": 1362.6,
+      "revenue_eur": 154470.0,
+      "capture_eur_mwh": 113.37,
+      "baseload_eur_mwh": 125.2,
+      "capture_ratio": 0.9055
+    },
+    "2022": {
+      "energy_mwh": 1419.4,
+      "revenue_eur": 435584.0,
+      "capture_eur_mwh": 306.88,
+      "baseload_eur_mwh": 307.81,
+      "capture_ratio": 0.997
+    },
+    "2023": {
+      "energy_mwh": 1390.1,
+      "revenue_eur": 157646.0,
+      "capture_eur_mwh": 113.41,
+      "baseload_eur_mwh": 127.78,
+      "capture_ratio": 0.8875
+    }
+  },
+  "overall_capture_ratio": 0.9717644060741076,
+  "correlation_volume_anomaly_vs": {
+    "capture_price": {
+      "pearson": -0.02058442679843394,
+      "pearson_p": 0.8325339386268626,
+      "spearman": 0.06893595129897967,
+      "spearman_p": 0.478379587813207,
+      "n": 108
+    },
+    "capture_ratio": {
+      "pearson": -0.18582775768136311,
+      "pearson_p": 0.05416512051646808,
+      "spearman": -0.12559185267750816,
+      "spearman_p": 0.1952732641755891,
+      "n": 108
+    },
+    "baseload_price": {
+      "pearson": -0.007478517464202004,
+      "pearson_p": 0.9387701235154978,
+      "spearman": 0.07489973039145635,
+      "spearman_p": 0.44105880919440427,
+      "n": 108
+    },
+    "revenue": {
+      "pearson": 0.08956392622845691,
+      "pearson_p": 0.35663329654920456,
+      "spearman": 0.18132365410081264,
+      "spearman_p": 0.06037524243587325,
+      "n": 108
+    }
+  },
+  "capture_model": {
+    "description": "capture = calendar-month mean + beta x volume anomaly + residual",
+    "alpha_eur_mwh": [
+      93.87,
+      81.37,
+      83.66,
+      71.05,
+      67.79,
+      78.34,
+      108.47,
+      112.48,
+      111.08,
+      95.72,
+      104.77,
+      120.39
+    ],
+    "beta_eur_mwh_per_unit_anomaly": -9.649693765406472,
+    "beta_se": 62.55787012332879,
+    "beta_t": -0.15425227467595565,
+    "r2": 0.0350472741982264,
+    "residual_sd_eur_mwh": 89.03720126910966
+  }
+}

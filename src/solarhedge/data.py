@@ -11,7 +11,7 @@ from typing import Any
 import pandas as pd
 
 from solarhedge import prices, pvgis
-from solarhedge.config import RAW_DIR
+from solarhedge.config import PROCESSED_DIR, RAW_DIR
 from solarhedge.fetch import get_json
 
 
@@ -51,3 +51,8 @@ def load_prices(cfg: dict[str, Any]) -> tuple[pd.Series, list[str]]:
     s = pd.concat(parts).sort_index()
     # Yearly requests do not overlap, but drop any repeated hour defensively.
     return s[~s.index.duplicated()], licences
+
+
+def load_daily() -> pd.DataFrame:
+    """Daily kWh/kWp per site from ``data/processed/pv_daily.csv`` (NaN on gap days)."""
+    return pd.read_csv(PROCESSED_DIR / "pv_daily.csv", index_col=0, parse_dates=True)

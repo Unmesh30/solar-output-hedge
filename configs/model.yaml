@@ -1,0 +1,62 @@
+# Parameters for the volume model, contract pricing, revenue and hedging (M1-M7).
+
+volume_model:
+  # Clear-sky envelope C(doy): this quantile of daily energy over all years, pooling
+  # days within +/- half_width days of each day of year, then a circular moving
+  # average over smooth_days days.
+  envelope_quantile: 0.95
+  envelope_half_width: 7
+  envelope_smooth_days: 15
+  # The clear-sky index k = E / C is clipped before the logit; logit(1) is infinite,
+  # so the upper bound is 0.99. About 7 % of days are clipped at the top, removing
+  # about 0.2 % of energy.
+  clip_low: 0.01
+  clip_high: 0.99
+  # Fourier harmonics for the seasonal mean and the seasonal variance of logit(k):
+  # each is chosen separately by BIC among these candidates.
+  harmonic_candidates: [3, 4]
+  # Comparison model only: AR order chosen by BIC among 0..max_ar_order.
+  max_ar_order: 10
+
+simulation:
+  n_paths: 50000
+  seed: 20240401
+  # Main model, monthly block bootstrap: each simulated month is one block of
+  # consecutive historical days starting within +/- this many days of the same
+  # calendar date, in any year (about 19 x 61 candidate blocks per month).
+  block_half_window_days: 30
+  # Comparison model, AR(p): days simulated before 1 January and discarded, so
+  # paths start from the AR model's stationary distribution rather than from zero.
+  burn_in_days: 365
+
+validation:
+  # Acceptance check: two-sample KS test of historical vs simulated monthly totals,
+  # per calendar month; a month fails if p < alpha.
+  ks_alpha: 0.05
+  quantiles: [0.1, 0.25, 0.5, 0.75, 0.9]
+
+contract:
+  size_kwp: 1000.0
+  # Strike = this percentile of historical monthly index totals per calendar month.
+  strike_quantile: 0.2
+  strike_quantiles: [0.1, 0.2, 0.3]
+  # April-September strip = the portfolio of the six monthly puts.
+  strip_months: [4, 5, 6, 7, 8, 9]
+
+premium:
+  # Expected-value principle: premium = E[payoff] * (1 + loading).
+  loadings: [0.0, 0.1, 0.2]
+  # Standard-deviation principle: premium = E[payoff] + lambda * SD[payoff].
+  sd_lambdas: [0.1, 0.2]
+
+hedge:
+  # Premium used for all hedging results: Monte Carlo expected payoff with 10 % loading.
+  premium_method: mc
+  premium_loading: 0.1
+  # Tail level for VaR and CVaR of revenue.
+  tail_alpha: 0.05
+
+sensitivity:
+  # Regional index variants: the main index (6 sites without the plant), the same
+  # sites plus the plant, and the k index sites nearest to the plant.
+  nearest_k: [1, 3]
