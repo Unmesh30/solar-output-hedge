@@ -59,7 +59,11 @@ def fit_joint(
     m_plant = volume.fit_volume_model("plant", daily[plant], vm)
     m_index = volume.fit_volume_model("index", index_daily, vm)
     monthly, eligible = volume.simulate_monthly_blocks(
-        [m_plant, m_index], sim["n_paths"], sim["seed"], sim["block_half_window_days"]
+        [m_plant, m_index],
+        sim["n_paths"],
+        sim["seed"],
+        sim["block_half_window_days"],
+        sim.get("block_season_bounded", False),
     )
     hist_plant = volume.historical_monthly(daily[plant])
     hist_index = volume.historical_monthly(index_daily)
@@ -124,4 +128,31 @@ def model_summary(model: volume.VolumeModel, acf_lags: int = 30) -> dict[str, An
                 validation.ljung_box(resid**2, lag, 0) for lag in (10, 20)
             ],
         },
+    }
+
+
+def with_window(cfg: dict[str, Any], half_window: int, season_bounded: bool) -> dict[str, Any]:
+    """Copy of the model configuration with a different block window."""
+    out = {**cfg, "simulation": dict(cfg["simulation"])}
+    out["simulation"]["block_half_window_days"] = half_window
+    out["simulation"]["block_season_bounded"] = season_bounded
+    return out
+
+
+def window_summary(jv: JointVolume) -> dict[str, Any]:
+    """Validation summary used to compare block windows."""
+    ratio_p = [r["sim_sd"] / r["hist_sd"] for r in jv.fit_plant]
+    ratio_i = [r["sim_sd"] / r["hist_sd"] for r in jv.fit_index]
+    return {
+        "failed_months": jv.failed_months,
+        "all_months_pass": not (jv.failed_months["plant"] or jv.failed_months["index"]),
+        "min_ks_p": min(r["ks_p"] for r in jv.fit_plant + jv.fit_index),
+        "sd_ratio_plant": ratio_p,
+        "sd_ratio_index": ratio_i,
+        "september_sd_ratio_index": ratio_i[8],
+        "september_sd_ratio_plant": ratio_p[8],
+        "max_abs_ratio_deviation_other_months": float(
+            max(abs(r - 1.0) for k, r in enumerate(ratio_p + ratio_i) if k % 12 != 8)
+        ),
+        "min_eligible_blocks": int(min(jv.eligible_blocks)),
     }

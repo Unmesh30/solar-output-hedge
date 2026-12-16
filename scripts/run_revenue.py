@@ -78,6 +78,10 @@ def main() -> None:
         "period": [str(rev.index.min().date()), str(rev.index.max().date())],
         "n_months": len(rev),
         "tick_eur_per_kwh_by_month": tick.round(6).tolist(),
+        # Sensitivity: median of the 9 monthly capture prices per calendar month.
+        "tick_median_eur_per_kwh_by_month": (by_month["capture_eur_mwh"].median() / 1000.0)
+        .round(6)
+        .tolist(),
         "by_calendar_month": {
             "mean_capture_eur_mwh": by_month["capture_eur_mwh"].mean().round(2).tolist(),
             "mean_baseload_eur_mwh": by_month["baseload_eur_mwh"].mean().round(2).tolist(),

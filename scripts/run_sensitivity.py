@@ -14,7 +14,7 @@ import pandas as pd
 from solarhedge import contract, hedge, revenue, sites
 from solarhedge.config import PROCESSED_DIR, RESULTS_DIR, load_config
 from solarhedge.data import load_daily
-from solarhedge.pipeline import fit_joint
+from solarhedge.pipeline import fit_joint, with_window
 
 
 def season_summary(e: dict) -> dict:
@@ -68,6 +68,9 @@ def capture_prices(sim_plant: np.ndarray, hist_plant: pd.DataFrame, seed: int) -
 
 def main() -> None:
     data_cfg, cfg = load_config("data.yaml"), load_config("model.yaml")
+    selection = json.loads((RESULTS_DIR / "window_selection.json").read_text())
+    chosen = selection["windows"][selection["selected"]]
+    cfg = with_window(cfg, chosen["half_window_days"], chosen["season_bounded"])
     con, prem_cfg = cfg["contract"], cfg["premium"]
     size, strip, alpha = con["size_kwp"], con["strip_months"], cfg["hedge"]["tail_alpha"]
     loading_main = cfg["hedge"]["premium_loading"]
@@ -141,6 +144,54 @@ def main() -> None:
             **lenses(jv.sim_plant, x_sim, p, tick, size, cp, alpha, strip),
             "volume_only_history": season_summary(hist_e),
         }
+    # Block window: every candidate window, main index, main strike.
+    index_sites = variants[sites.MAIN_INDEX]
+    out["block_window"] = {"selected": selection["selected"], "windows": {}}
+    for label, w in selection["windows"].items():
+        if not w["candidate"]:
+            continue
+        jv = fit_joint(
+            daily, plant, index_sites, with_window(cfg, w["half_window_days"], w["season_bounded"])
+        )
+        x_sim = contract.put_payoff(jv.sim_index, k, tick, size)
+        x_hist = contract.put_payoff(jv.hist_index.to_numpy(), k, tick, size)
+        p = x_sim.mean(axis=0) * (1.0 + loading_main)
+        cp = capture_prices(jv.sim_plant, jv.hist_plant, seed)
+        out["block_window"]["windows"][label] = {
+            "september_sd_ratio_index": w["september_sd_ratio_index"],
+            "strip_burn_expected": float(x_hist[:, cols].sum(axis=1).mean()),
+            "strip_mc_expected": float(x_sim[:, cols].sum(axis=1).mean()),
+            "september_burn_expected": float(x_hist[:, 8].mean()),
+            "september_mc_expected": float(x_sim[:, 8].mean()),
+            **lenses(jv.sim_plant, x_sim, p, tick, size, cp, alpha, strip),
+        }
+
+    # Tick: main (output-weighted mean capture price) vs median monthly capture price.
+    rev_json = json.loads((RESULTS_DIR / "revenue.json").read_text())
+    out["tick"] = {}
+    hist_index = sim["hist_index"]
+    for label, t in (
+        ("mean_capture_main", tick),
+        ("median_capture", np.array(rev_json["tick_median_eur_per_kwh_by_month"])),
+    ):
+        x_sim = contract.put_payoff(sim["index"], k, t, size)
+        x_hist = contract.put_payoff(hist_index, k, t, size)
+        p = x_sim.mean(axis=0) * (1.0 + loading_main)
+        u_vol = size * t * sim["plant"]
+        e_vol = hedge.effectiveness(u_vol, x_sim, p, alpha, strip)
+        out["tick"][label] = {
+            "tick_eur_per_mwh": (t * 1000.0).round(2).tolist(),
+            "strip_burn_expected": float(x_hist[:, cols].sum(axis=1).mean()),
+            "strip_mc_expected": float(x_sim[:, cols].sum(axis=1).mean()),
+            "strip_premium_mc": float(p[cols].sum()),
+            # Per calendar month, revenue and payoff both scale with that month's
+            # tick, so these variance reductions cannot depend on it.
+            "volume_only_monthly_variance_reduction_ratio_1": [
+                1.0 - (r["ratio_1"]["sd"] / r["unhedged"]["sd"]) ** 2 for r in e_vol["monthly"]
+            ],
+            **lenses(sim["plant"], x_sim, p, t, size, cp_main, alpha, strip),
+        }
+
     RESULTS_DIR.mkdir(exist_ok=True)
     (RESULTS_DIR / "sensitivity.json").write_text(json.dumps(out, indent=2) + "\n")
 

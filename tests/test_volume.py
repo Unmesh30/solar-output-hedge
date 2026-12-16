@@ -185,3 +185,14 @@ def test_z_level_by_month_flags_level_shift():
     z[z.index.month == 11] += 0.5
     out = volume.z_level_by_month(z)
     assert out["anova_p"] < 1e-3 and out["max_abs_mean"] > 0.4
+
+
+def test_season_bounded_blocks_stay_in_season():
+    index = volume.drop_feb29(pd.Series(0.0, index=pd.date_range("2005-01-01", "2007-12-31"))).index
+    z = pd.DataFrame({"a": np.zeros(len(index))}, index=index)
+    free = volume.eligible_block_starts(z, month=9, half_window=30)
+    bounded = volume.eligible_block_starts(z, month=9, half_window=30, season_bounded=True)
+    # September (SON) blocks may not start in August when bounded to the season.
+    assert any(index[s].month == 8 for s in free)
+    assert all(index[s].month in (9, 10) for s in bounded)
+    assert all(index[s + 29].month in (9, 10, 11) for s in bounded)

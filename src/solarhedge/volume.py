@@ -285,7 +285,13 @@ def standardised_matrix(models: list[VolumeModel]) -> pd.DataFrame:
     return frame
 
 
-def eligible_block_starts(z: pd.DataFrame, month: int, half_window: int) -> np.ndarray:
+# Meteorological seasons: DJF, MAM, JJA, SON.
+SEASON_OF_MONTH = np.array([0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 0])
+
+
+def eligible_block_starts(
+    z: pd.DataFrame, month: int, half_window: int, season_bounded: bool = False
+) -> np.ndarray:
     """Positions where a block for calendar ``month`` may start.
 
     A start is eligible if its day of year lies within ``half_window`` days
@@ -298,11 +304,21 @@ def eligible_block_starts(z: pd.DataFrame, month: int, half_window: int) -> np.n
     invalid = np.r_[0, np.cumsum(z.isna().any(axis=1).to_numpy())]
     starts = np.arange(len(z) - n_days + 1)
     complete = invalid[starts + n_days] - invalid[starts] == 0
-    return starts[(dist[starts] <= half_window) & complete]
+    ok = (dist[starts] <= half_window) & complete
+    if season_bounded:
+        # The whole block must lie in the target month's meteorological season.
+        season = SEASON_OF_MONTH[z.index.month.to_numpy() - 1]
+        other = np.r_[0, np.cumsum(season != SEASON_OF_MONTH[month - 1])]
+        ok &= other[starts + n_days] - other[starts] == 0
+    return starts[ok]
 
 
 def simulate_monthly_blocks(
-    models: list[VolumeModel], n_paths: int, seed: int, half_window: int
+    models: list[VolumeModel],
+    n_paths: int,
+    seed: int,
+    half_window: int,
+    season_bounded: bool = False,
 ) -> tuple[np.ndarray, list[int]]:
     """Main model: simulate monthly totals with a monthly block bootstrap of ``z``.
 
@@ -325,7 +341,7 @@ def simulate_monthly_blocks(
     monthly = np.zeros((len(models), n_paths, 12))
     n_eligible = []
     for month in range(1, 13):
-        starts = eligible_block_starts(z, month, half_window)
+        starts = eligible_block_starts(z, month, half_window, season_bounded)
         n_eligible.append(len(starts))
         n_days = MONTH_LENGTH[month - 1]
         days = MONTH_FIRST_DOY[month - 1] - 1 + np.arange(n_days)

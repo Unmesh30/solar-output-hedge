@@ -514,18 +514,18 @@
   },
   "z_correlation_plant_index": 0.7740485204079347,
   "eligible_blocks_per_month": [
-    927,
-    946,
-    921,
-    931,
-    898,
-    902,
-    934,
-    1037,
-    1111,
-    1069,
-    1024,
-    956
+    452,
+    495,
+    466,
+    467,
+    463,
+    446,
+    481,
+    514,
+    586,
+    539,
+    508,
+    508
   ],
   "envelope_plant": [
     3.9682,
@@ -1264,7 +1264,8 @@
   "simulation": {
     "n_paths": 50000,
     "seed": 20240401,
-    "block_half_window_days": 30,
+    "block_half_window_days": 15,
+    "block_season_bounded": false,
     "burn_in_days": 365
   }
 }

@@ -18,7 +18,7 @@ from scipy import stats
 from solarhedge import sites, volume
 from solarhedge.config import PROCESSED_DIR, RESULTS_DIR, load_config
 from solarhedge.data import load_daily
-from solarhedge.pipeline import fit_joint, model_summary
+from solarhedge.pipeline import fit_joint, model_summary, window_summary, with_window
 
 
 def total_check(hist, sim, months: list[int]) -> dict[str, float]:
@@ -55,11 +55,55 @@ def model_validation(fit_plant, fit_index, sims, hists, strip) -> dict:
     return out
 
 
+def window_label(half_window: int, season_bounded: bool) -> str:
+    """Short name of a block window, e.g. ``pm15`` or ``pm30_season``."""
+    return f"pm{half_window}" + ("_season" if season_bounded else "")
+
+
+def select_window(daily, plant: str, index_sites: list[str], cfg: dict) -> dict:
+    """Choose the block window and write ``results/window_selection.json``.
+
+    Rule: among the configured candidates whose months all pass the KS check (plant
+    and index), take the one whose September index spread ratio is closest to 1.
+    Narrower windows are evaluated for information only.
+    """
+    sim = cfg["simulation"]
+    evaluated = {}
+    for cand in sim["block_window_candidates"]:
+        h, sb = cand["half_window_days"], cand["season_bounded"]
+        jv = fit_joint(daily, plant, index_sites, with_window(cfg, h, sb))
+        evaluated[window_label(h, sb)] = {**cand, "candidate": True, **window_summary(jv)}
+    for h in sim["block_window_information"]:
+        jv = fit_joint(daily, plant, index_sites, with_window(cfg, h, False))
+        evaluated[window_label(h, False)] = {
+            "half_window_days": h,
+            "season_bounded": False,
+            "candidate": False,
+            **window_summary(jv),
+        }
+    passing = {k: v for k, v in evaluated.items() if v["candidate"] and v["all_months_pass"]}
+    if not passing:
+        raise RuntimeError("No block window passes the monthly checks")
+    chosen = min(passing, key=lambda k: abs(passing[k]["september_sd_ratio_index"] - 1.0))
+    out = {
+        "rule": (
+            "all months pass KS (plant and index); then September index SD ratio closest to 1"
+        ),
+        "selected": chosen,
+        "windows": evaluated,
+    }
+    (RESULTS_DIR / "window_selection.json").write_text(json.dumps(out, indent=2) + "\n")
+    print(f"selected block window: {chosen}")
+    return evaluated[chosen]
+
+
 def main() -> None:
     data_cfg, cfg = load_config("data.yaml"), load_config("model.yaml")
     daily = load_daily()
     plant = data_cfg["plant"]["name"]
     index_sites = sites.index_variants(data_cfg, cfg["sensitivity"]["nearest_k"])[sites.MAIN_INDEX]
+    window = select_window(daily, plant, index_sites, cfg)
+    cfg = with_window(cfg, window["half_window_days"], window["season_bounded"])
     jv = fit_joint(daily, plant, index_sites, cfg, with_ar=True)
 
     # Level check of the standardised residuals with 3 harmonics only, the setting of
@@ -83,7 +127,16 @@ def main() -> None:
         "eligible_blocks_per_month": jv.eligible_blocks,
         "envelope_plant": jv.plant.envelope.round(4).tolist(),
         "envelope_index": jv.index.envelope.round(4).tolist(),
-        "simulation": cfg["simulation"],
+        "simulation": {
+            k: cfg["simulation"][k]
+            for k in (
+                "n_paths",
+                "seed",
+                "block_half_window_days",
+                "block_season_bounded",
+                "burn_in_days",
+            )
+        },
     }
     strip = cfg["contract"]["strip_months"]
     hists = {"plant": jv.hist_plant, "index": jv.hist_index}

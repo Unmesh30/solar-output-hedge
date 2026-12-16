@@ -22,9 +22,20 @@ simulation:
   n_paths: 50000
   seed: 20240401
   # Main model, monthly block bootstrap: each simulated month is one block of
-  # consecutive historical days starting within +/- this many days of the same
-  # calendar date, in any year (about 19 x 61 candidate blocks per month).
-  block_half_window_days: 30
+  # consecutive historical days starting within +/- half_window_days of the same
+  # calendar date, in any year; season_bounded also keeps the whole block inside the
+  # target month's meteorological season. The window is chosen in
+  # fit_volume_model.py among these candidates: every month must pass the KS check
+  # (plant and index), and among those the September index spread ratio closest to
+  # 1 wins. +/- 30 days was the first choice and is kept as a sensitivity.
+  block_window_candidates:
+    - {half_window_days: 30, season_bounded: false}
+    - {half_window_days: 15, season_bounded: false}
+    - {half_window_days: 30, season_bounded: true}
+    - {half_window_days: 15, season_bounded: true}
+  # Narrower windows, evaluated for information only: they approach the 19
+  # historical months, so Monte Carlo would approach burn analysis.
+  block_window_information: [20, 10, 7, 0]
   # Comparison model, AR(p): days simulated before 1 January and discarded, so
   # paths start from the AR model's stationary distribution rather than from zero.
   burn_in_days: 365
